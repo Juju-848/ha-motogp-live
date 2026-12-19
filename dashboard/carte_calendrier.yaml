@@ -64,5 +64,5 @@ cards:
   - type: calendar
     initial_view: listWeek
     entities:
-      - entity: calendar.motogp_grands_prix
-      - entity: calendar.motogp_sessions
+      - calendar.motogp_grands_prix
+      - calendar.motogp_sessions
