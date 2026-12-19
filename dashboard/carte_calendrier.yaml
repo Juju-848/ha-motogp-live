@@ -1,0 +1,68 @@
+# Carte « Calendrier MotoGP » : prochain Grand Prix (compte à rebours + horaires)
+# et liste des courses à venir. Aucune carte personnalisée nécessaire.
+# Tableau de bord > Modifier > Ajouter une carte > Manuel, puis coller ce contenu.
+type: vertical-stack
+cards:
+  - type: markdown
+    content: |
+      {%- set nb_a_venir = 8 -%}
+      {%- set mois = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'] -%}
+      {%- set jours = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'] -%}
+      {%- set gp = states.sensor.motogp_prochain_gp -%}
+      {%- set cal = state_attr('sensor.motogp_manches_restantes','calendrier') or [] -%}
+      {%- macro drapeau(iso, l=28) -%}
+      {%- if iso %}<img src="https://flagcdn.com/w80/{{ iso | lower }}.png" width="{{ l }}" alt="{{ iso }}">{% endif -%}
+      {%- endmacro -%}
+      {%- macro dates(d1, d2) -%}
+      {%- set a = as_datetime(d1) | as_local -%}{%- set b = as_datetime(d2) | as_local -%}
+      {%- if a.month == b.month -%}{{ a.day }}–{{ b.day }} {{ mois[b.month-1] }}
+      {%- else -%}{{ a.day }} {{ mois[a.month-1] }} – {{ b.day }} {{ mois[b.month-1] }}{%- endif -%}
+      {%- endmacro -%}
+      {%- if gp and gp.state not in ['unknown','unavailable'] -%}
+      {%- set a = gp.attributes -%}
+      {%- set debut = as_datetime(a.debut) -%}
+      <h2>{{ drapeau(a.pays_iso, 40) }}&nbsp; {{ gp.state }}</h2>
+
+      **Manche {{ a.manche }}** · {{ a.circuit }}{% if a.ville %} ({{ a.ville }}){% endif %}<br>
+      📅 {{ dates(a.debut, a.fin) }} {{ debut.year }}
+
+      {% if a.en_cours -%}
+      <ha-alert alert-type="success" title="Week-end de course en cours !"></ha-alert>
+      {%- else -%}
+      {%- set restant = debut - now() -%}
+      <ha-alert alert-type="info" title="Dans {{ restant.days }} jour{{ 's' if restant.days > 1 }} et {{ (restant.seconds // 3600) }} h"></ha-alert>
+      {%- endif %}
+
+      {% if a.sessions %}
+      | | Session | Heure |
+      |:--|:--|--:|
+      {% for s in a.sessions -%}
+      {%- set d = as_datetime(s.debut) | as_local -%}
+      | {{ jours[d.weekday()] }} {{ d.day }} | {{ '🏁 **' ~ s.nom ~ '**' if s.code in ['RAC','SPR'] else s.nom }} | {{ d.strftime('%H:%M') }} |
+      {% endfor %}
+      {%- else -%}
+      *Horaires des séances pas encore publiés.*
+      {%- endif %}
+      {%- else -%}
+      ## 🏁 MotoGP
+      Aucun Grand Prix à venir pour le moment.
+      {%- endif %}
+
+      {% set suite = cal | selectattr('fin','gt', now().isoformat()) | list -%}
+      {% if suite | count > 1 %}
+      ### À venir
+      | # | | Grand Prix | Dates |
+      |:-:|:-:|:--|--:|
+      {% for g in suite[1:nb_a_venir+1] -%}
+      | {{ g.manche }} | {{ drapeau(g.pays_iso, 26) }} | **{{ g.nom }}**<br><small>{{ g.circuit }}</small> | {{ dates(g.debut, g.fin) }} |
+      {% endfor %}
+      {%- if suite | count > nb_a_venir + 1 %}
+      <small>… et {{ suite | count - nb_a_venir - 1 }} autres manches. Saison {{ state_attr('sensor.motogp_manches_restantes','saison') }} : {{ states('sensor.motogp_manches_restantes') }} manches restantes sur {{ state_attr('sensor.motogp_manches_restantes','total_manches') }}.</small>
+      {%- endif %}
+      {% endif %}
+  # Vue « agenda » native, avec les week-ends et les séances (facultatif : supprime ce bloc si tu n'en veux pas)
+  - type: calendar
+    initial_view: listWeek
+    entities:
+      - entity: calendar.motogp_grands_prix
+      - entity: calendar.motogp_sessions

@@ -19,16 +19,26 @@ Intégration qui lit l'**API officielle de motogp.com** (`api.motogp.pulselive.c
 | `sensor.motogp_prochaine_course` | horodatage de la course du dimanche | |
 | `sensor.motogp_prochain_sprint` | horodatage du sprint | |
 | `sensor.motogp_manches_restantes` | nombre | calendrier (liste complète) |
-| `sensor.motogp_classement_pilotes` | leader | saison, saison_precedente, classement (position, numéro, pilote, équipe, constructeur, points, écart, victoires, podiums…) |
+| `sensor.motogp_classement_pilotes` | leader | saison, saison_precedente, classement (position, numéro, pilote, pays, équipe, points, écart, victoires, podiums, photo…) |
 | `sensor.motogp_classement_equipes` | équipe en tête | classement |
 | `sensor.motogp_classement_constructeurs` | constructeur en tête | classement |
 | `sensor.motogp_pilote_<numéro>` | position au championnat | points, équipe, constructeur, pays, victoires, podiums, photo |
+| `select.motogp_pilote_suivi_1` à `_3` | pilote choisi ou « Aucun » | pilotes ajoutés à la carte du classement |
 
 ### Bon à savoir
 - **Avant la 1ʳᵉ course de la saison**, les classements affichent ceux de la saison précédente (`saison_precedente: true`) et les capteurs par pilote restent à « inconnu » (position) / 0 point.
 - Les **horaires des sessions** apparaissent dès que motogp.com les publie (en général quelques semaines avant chaque GP). En attendant, le calendrier contient le week‑end entier.
 - Mise à jour toutes les heures, toutes les 10 min pendant un week‑end de course.
 - Les courses sont publiées sans heure de fin : durée estimée à 50 min (course) et 25 min (sprint).
+
+## Cartes de tableau de bord
+
+Deux cartes prêtes à coller dans le dossier [`dashboard/`](dashboard/) (**Modifier le tableau de bord → Ajouter une carte → Manuel**). Elles n'utilisent que des cartes natives, rien à installer.
+
+- [`carte_calendrier.yaml`](dashboard/carte_calendrier.yaml) : prochain GP avec drapeau, compte à rebours et horaires des séances (sprint et course mis en avant), puis les 8 manches suivantes. Une vue agenda native suit en dessous (facultative).
+- [`carte_classement.yaml`](dashboard/carte_classement.yaml) : podium avec photos, puis les pilotes français (toujours affichés s'ils ne sont pas sur le podium) et ceux choisis dans les listes « Pilote suivi ». Pour suivre une autre nationalité, change `nationalites = ['FR']`.
+
+Les drapeaux viennent de flagcdn.com et les photos de motogp.com : le navigateur doit avoir accès à Internet.
 
 ## Exemples
 

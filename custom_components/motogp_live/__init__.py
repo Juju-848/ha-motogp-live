@@ -8,7 +8,7 @@ from homeassistant.core import HomeAssistant
 
 from .coordinator import MotoGPCoordinator
 
-PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.CALENDAR]
+PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.CALENDAR, Platform.SELECT]
 
 type MotoGPConfigEntry = ConfigEntry[MotoGPCoordinator]
 

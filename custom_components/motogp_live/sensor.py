@@ -26,6 +26,10 @@ def _sessions_attr(gp: dict[str, Any]) -> list[dict[str, Any]]:
     ]
 
 
+def _session_start(gp: dict[str, Any], code: str) -> datetime | None:
+    return next((s["debut"] for s in gp["sessions"] if s["code"] == code), None)
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: MotoGPConfigEntry,
@@ -98,7 +102,9 @@ class NextGPSensor(MotoGPEntity, SensorEntity):
             "manche": gp["manche"],
             "nom_officiel": gp["nom_officiel"],
             "circuit": gp["circuit"],
+            "ville": gp["ville"],
             "pays": gp["pays"],
+            "pays_iso": gp["pays_iso"],
             "debut": _iso(gp["debut"]),
             "fin": _iso(gp["fin"]),
             "jours_restants": max((gp["debut"] - now).days, 0),
@@ -165,9 +171,13 @@ class RemainingRoundsSensor(MotoGPEntity, SensorEntity):
                     "manche": gp["manche"],
                     "nom": gp["nom"],
                     "circuit": gp["circuit"],
+                    "ville": gp["ville"],
                     "pays": gp["pays"],
+                    "pays_iso": gp["pays_iso"],
                     "debut": _iso(gp["debut"]),
                     "fin": _iso(gp["fin"]),
+                    "course": _iso(_session_start(gp, "RAC")),
+                    "sprint": _iso(_session_start(gp, "SPR")),
                     "statut": gp["statut"],
                 }
                 for gp in self.coordinator.data.grands_prix

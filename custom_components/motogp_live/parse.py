@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 from typing import Any
+import unicodedata
 
 from .const import SESSION_LABELS
 
@@ -159,6 +160,35 @@ def parse_constructor_standings(raw: dict[str, Any] | None) -> list[dict[str, An
     ]
     out.sort(key=lambda r: r["position"] or 999)
     return out
+
+
+def _surname(name: str | None) -> str:
+    """Nom de famille sans accents ni casse (« Márquez » == « MARQUEZ »)."""
+    words = (name or "").split()
+    if not words:
+        return ""
+    plain = unicodedata.normalize("NFKD", words[-1])
+    return "".join(c for c in plain if not unicodedata.combining(c)).lower()
+
+
+def add_photos_to_standings(
+    riders: dict[str, dict[str, Any]], standings: list[dict[str, Any]]
+) -> None:
+    """Ajoute photo et couleur d'équipe aux lignes du classement.
+
+    Retrouve le pilote par son identifiant, sinon par son numéro (utile avant la
+    1re course, quand le classement affiché est celui de la saison précédente).
+    """
+    by_number = {r["numero"]: r for r in riders.values() if r.get("numero") is not None}
+    for row in standings:
+        rider = riders.get(row.get("rider_id") or "")
+        if rider is None:
+            rider = by_number.get(row.get("numero"))
+            # Même numéro mais autre pilote : on ne mélange pas les photos
+            if rider is not None and _surname(rider.get("nom")) != _surname(row.get("pilote")):
+                rider = None
+        row["photo"] = rider.get("photo") if rider else None
+        row["couleur_equipe"] = rider.get("couleur_equipe") if rider else None
 
 
 def merge_standings_into_riders(

@@ -1,0 +1,55 @@
+# Carte « Classement pilotes MotoGP » : podium avec photos, puis les pilotes
+# français et les pilotes choisis dans les listes « Pilote suivi ».
+# Aucune carte personnalisée nécessaire.
+type: vertical-stack
+cards:
+  - type: markdown
+    content: |
+      {%- set st = 'sensor.motogp_classement_pilotes' -%}
+      {%- set rows = state_attr(st,'classement') or [] -%}
+      {%- set nationalites = ['FR'] -%}
+      {%- set suivis = ['select.motogp_pilote_suivi_1','select.motogp_pilote_suivi_2','select.motogp_pilote_suivi_3']
+            | map('states') | reject('in',['Aucun','unknown','unavailable']) | list -%}
+      {%- macro photo(r, l) -%}
+      {%- if r.photo %}<img src="{{ r.photo }}" width="{{ l }}" alt="{{ r.pilote }}">
+      {%- else %}<ha-icon icon="mdi:racing-helmet"></ha-icon>{% endif -%}
+      {%- endmacro -%}
+      {%- macro drapeau(iso) -%}
+      {%- if iso %}<img src="https://flagcdn.com/w40/{{ iso | lower }}.png" width="18" alt="{{ iso }}">{% endif -%}
+      {%- endmacro -%}
+      {%- if state_attr(st,'saison_precedente') -%}
+      ## 🏆 Classement final {{ state_attr(st,'saison') }}
+      <small>Le championnat {{ state_attr('sensor.motogp_prochain_gp','saison') }} démarre le {{ (as_datetime(state_attr('sensor.motogp_prochain_gp','debut')) | as_local).strftime('%d/%m') }}.</small>
+      {%- else -%}
+      ## 🏆 Championnat {{ state_attr(st,'saison') }}
+      {%- endif %}
+
+      {% if rows | count >= 3 -%}
+      {%- set p1, p2, p3 = rows[0], rows[1], rows[2] -%}
+      <table width="100%"><tr>
+      <td align="center" valign="bottom" width="33%">{{ photo(p2, 80) }}<br>🥈 <b>{{ p2.pilote }}</b><br>{{ drapeau(p2.pays) }} #{{ p2.numero }}<br><small>{{ p2.equipe }}</small><br><b>{{ p2.points }} pts</b></td>
+      <td align="center" valign="bottom" width="34%">{{ photo(p1, 110) }}<br>🥇 <b>{{ p1.pilote }}</b><br>{{ drapeau(p1.pays) }} #{{ p1.numero }}<br><small>{{ p1.equipe }}</small><br><b>{{ p1.points }} pts</b></td>
+      <td align="center" valign="bottom" width="33%">{{ photo(p3, 80) }}<br>🥉 <b>{{ p3.pilote }}</b><br>{{ drapeau(p3.pays) }} #{{ p3.numero }}<br><small>{{ p3.equipe }}</small><br><b>{{ p3.points }} pts</b></td>
+      </tr></table>
+      {%- endif %}
+
+      {% set autres = rows[3:] | selectattr('pays','in',nationalites) | list
+                    + rows[3:] | selectattr('pilote','in',suivis) | rejectattr('pays','in',nationalites) | list -%}
+      {% if autres %}
+      | Pos | | Pilote | Pts | Écart |
+      |:-:|:-:|:--|--:|--:|
+      {% for r in autres | sort(attribute='position') -%}
+      | **{{ r.position }}** | {{ photo(r, 44) }} | {{ drapeau(r.pays) }} **{{ r.pilote }}** #{{ r.numero }}<br><small>{{ r.equipe }}</small> | **{{ r.points }}** | -{{ r.ecart_leader }} |
+      {% endfor %}
+      {%- endif %}
+  # Choix des pilotes à ajouter sous le podium (les Français y sont toujours)
+  - type: entities
+    title: Ajouter des pilotes
+    state_color: false
+    entities:
+      - entity: select.motogp_pilote_suivi_1
+        name: Pilote 1
+      - entity: select.motogp_pilote_suivi_2
+        name: Pilote 2
+      - entity: select.motogp_pilote_suivi_3
+        name: Pilote 3

@@ -24,6 +24,7 @@ from .const import (
     UPDATE_INTERVAL_RACE_WEEKEND,
 )
 from .parse import (
+    add_photos_to_standings,
     merge_standings_into_riders,
     parse_constructor_standings,
     parse_event,
@@ -151,6 +152,7 @@ class MotoGPCoordinator(DataUpdateCoordinator[MotoGPData]):
 
         if standings_year == year:
             merge_standings_into_riders(riders, rider_st)
+        add_photos_to_standings(riders, rider_st)
 
         data = MotoGPData(
             saison=year,
