@@ -1,0 +1,12 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "MotoGP Live",
+        "description": "Choisis la catégorie à suivre (tu peux ajouter l'intégration plusieurs fois pour Moto2 / Moto3).",
+        "data": { "category": "Catégorie" }
+      }
+    },
+    "abort": { "already_configured": "Cette catégorie est déjà configurée." }
+  }
+}

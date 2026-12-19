@@ -1,0 +1,12 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "MotoGP Live",
+        "description": "Choose the championship class to follow.",
+        "data": { "category": "Class" }
+      }
+    },
+    "abort": { "already_configured": "This class is already configured." }
+  }
+}
