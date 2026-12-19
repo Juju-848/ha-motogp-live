@@ -21,9 +21,9 @@ cards:
       {%- if gp and gp.state not in ['unknown','unavailable'] -%}
       {%- set a = gp.attributes -%}
       {%- set debut = as_datetime(a.debut) -%}
-      <h2>{{ drapeau(a.pays_iso, 40) }}&nbsp; {{ gp.state }}</h2>
+      <h2>{{ drapeau(a.get('pays_iso'), 40) }}&nbsp; {{ gp.state }}</h2>
 
-      **Manche {{ a.manche }}** · {{ a.circuit }}{% if a.ville %} ({{ a.ville }}){% endif %}<br>
+      **Manche {{ a.manche }}** · {{ a.circuit }}{% if a.get('ville') %} ({{ a.ville }}){% endif %}<br>
       📅 {{ dates(a.debut, a.fin) }} {{ debut.year }}
 
       {% if a.en_cours -%}
@@ -54,7 +54,7 @@ cards:
       | # | | Grand Prix | Dates |
       |:-:|:-:|:--|--:|
       {% for g in suite[1:nb_a_venir+1] -%}
-      | {{ g.manche }} | {{ drapeau(g.pays_iso, 26) }} | **{{ g.nom }}**<br><small>{{ g.circuit }}</small> | {{ dates(g.debut, g.fin) }} |
+      | {{ g.manche }} | {{ drapeau(g.get('pays_iso'), 26) }} | **{{ g.nom }}**<br><small>{{ g.circuit }}</small> | {{ dates(g.debut, g.fin) }} |
       {% endfor %}
       {%- if suite | count > nb_a_venir + 1 %}
       <small>… et {{ suite | count - nb_a_venir - 1 }} autres manches. Saison {{ state_attr('sensor.motogp_manches_restantes','saison') }} : {{ states('sensor.motogp_manches_restantes') }} manches restantes sur {{ state_attr('sensor.motogp_manches_restantes','total_manches') }}.</small>

@@ -11,7 +11,8 @@ cards:
       {%- set suivis = ['select.motogp_pilote_suivi_1','select.motogp_pilote_suivi_2','select.motogp_pilote_suivi_3']
             | map('states') | reject('in',['Aucun','unknown','unavailable']) | list -%}
       {%- macro photo(r, l) -%}
-      {%- if r.photo %}<img src="{{ r.photo }}" width="{{ l }}" alt="{{ r.pilote }}">
+      {%- set src = r.get('photo') or state_attr('sensor.motogp_pilote_' ~ r.numero, 'entity_picture') -%}
+      {%- if src %}<img src="{{ src }}" width="{{ l }}" alt="{{ r.pilote }}">
       {%- else %}<ha-icon icon="mdi:racing-helmet"></ha-icon>{% endif -%}
       {%- endmacro -%}
       {%- macro drapeau(iso) -%}
