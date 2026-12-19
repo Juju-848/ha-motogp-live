@@ -2,11 +2,22 @@
 
 Intégration qui lit l'**API officielle de motogp.com** (`api.motogp.pulselive.com`), celle que le site utilise lui‑même : calendrier, horaires des sessions, pilotes et classements. Pas de clé, pas de compte.
 
-## Installation
+## Installation (Marketplace)
 
-1. Copie le dossier `custom_components/motogp_live` dans `/config/custom_components/` (via le partage **Samba** ou **Studio Code Server**).
-2. Redémarre Home Assistant.
-3. **Paramètres → Appareils et services → Ajouter une intégration → MotoGP Live**, puis choisis la catégorie (MotoGP par défaut). Tu peux ajouter l'intégration une 2ᵉ et une 3ᵉ fois pour Moto2 et Moto3 (préfixes `moto2_` / `moto3_`).
+1. Dans Home Assistant, ouvre le **Marketplace**, puis le menu ⋮ → **Ajouter grâce à un lien GitHub**.
+2. Colle `https://github.com/Juju-848/ha-motogp-live` et valide.
+3. Ouvre **MotoGP Live** dans le Marketplace et clique sur **Télécharger**.
+4. **Redémarre** Home Assistant (Paramètres → ⋮ → Redémarrer).
+5. **Paramètres → Appareils et services → Ajouter une intégration → MotoGP Live**, puis choisis la catégorie (MotoGP par défaut). Tu peux ajouter l'intégration une 2ᵉ et une 3ᵉ fois pour Moto2 et Moto3 (préfixes `moto2_` / `moto3_`).
+
+Les mises à jour apparaissent ensuite dans **Paramètres → Mises à jour**, comme pour les autres éléments du Marketplace.
+
+L'icône de l'intégration s'affiche à partir de Home Assistant 2026.3.
+
+<details><summary>Installation manuelle (sans Marketplace)</summary>
+
+Copie le dossier `custom_components/motogp_live` dans `/config/custom_components/` (via Samba ou Studio Code Server), redémarre, puis fais l'étape 5 ci-dessus.
+</details>
 
 ## Entités créées (catégorie MotoGP)
 
