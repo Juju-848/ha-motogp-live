@@ -26,6 +26,21 @@ def _sessions_attr(gp: dict[str, Any]) -> list[dict[str, Any]]:
     ]
 
 
+CIRCUIT_KEYS = (
+    "trace",
+    "trace_detaille",
+    "drapeau",
+    "image_fond",
+    "longueur_m",
+    "largeur_m",
+    "ligne_droite_m",
+    "virages_gauche",
+    "virages_droite",
+    "construit_en",
+    "capacite",
+)
+
+
 def _session_start(gp: dict[str, Any], code: str) -> datetime | None:
     return next((s["debut"] for s in gp["sessions"] if s["code"] == code), None)
 
@@ -92,6 +107,11 @@ class NextGPSensor(MotoGPEntity, SensorEntity):
         return gp["nom"] if gp else None
 
     @property
+    def entity_picture(self) -> str | None:
+        gp = self._gp
+        return gp.get("trace") if gp else None
+
+    @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
         gp = self._gp
         if not gp:
@@ -110,6 +130,7 @@ class NextGPSensor(MotoGPEntity, SensorEntity):
             "jours_restants": max((gp["debut"] - now).days, 0),
             "en_cours": gp["debut"] <= now <= gp["fin"],
             "horaires_publies": bool(gp["sessions"]),
+            **{k: gp.get(k) for k in CIRCUIT_KEYS},
             "sessions": _sessions_attr(gp),
         }
 

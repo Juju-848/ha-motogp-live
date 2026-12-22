@@ -61,6 +61,7 @@ def parse_event(raw: dict[str, Any], acronym: str) -> dict[str, Any] | None:
     sessions.sort(key=lambda s: s["debut"])
 
     return {
+        **parse_circuit_details(raw),
         "id": raw.get("id"),
         "manche": raw.get("sequence"),
         "code": raw.get("shortname"),
@@ -75,6 +76,48 @@ def parse_event(raw: dict[str, Any], acronym: str) -> dict[str, Any] | None:
         "fin": end,
         "statut": raw.get("status"),
         "sessions": sessions,
+    }
+
+
+def _number(value: Any) -> float | int | None:
+    try:
+        num = float(value)
+    except (TypeError, ValueError):
+        return None
+    return int(num) if num.is_integer() else num
+
+
+def _asset_path(asset: Any) -> str | None:
+    return asset.get("path") if isinstance(asset, dict) else None
+
+
+def parse_circuit_details(raw: dict[str, Any]) -> dict[str, Any]:
+    """Tracé, drapeau, image de fond et caractéristiques de la piste."""
+    circuit = raw.get("circuit") or {}
+    tracks = [t for t in circuit.get("tracks") or [] if isinstance(t, dict)]
+    track = (
+        raw.get("track")
+        if isinstance(raw.get("track"), dict)
+        else next((t for t in tracks if t.get("is_active")), tracks[0] if tracks else {})
+    )
+    track_assets = track.get("assets") or {}
+    event_assets = {
+        (a.get("type") or "").upper(): a.get("path")
+        for a in raw.get("assets") or []
+        if isinstance(a, dict)
+    }
+    return {
+        "trace": _asset_path(track_assets.get("simple")),
+        "trace_detaille": _asset_path(track_assets.get("info")),
+        "drapeau": event_assets.get("FLAG"),
+        "image_fond": event_assets.get("BACKGROUND"),
+        "longueur_m": _number(track.get("lenght", track.get("length"))),
+        "largeur_m": _number(track.get("width")),
+        "ligne_droite_m": _number(track.get("longest_straight")),
+        "virages_gauche": _number(track.get("left_corners")),
+        "virages_droite": _number(track.get("right_corners")),
+        "construit_en": _number(circuit.get("constructed")),
+        "capacite": _number(circuit.get("capacity")),
     }
 
 

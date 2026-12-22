@@ -73,3 +73,29 @@ async def test_cards(hass: HomeAssistant, aioclient_mock, freezer, monkeypatch):
     assert "GP Thailand" in cal and "flagcdn.com/w80/es.png" in cal
     assert "Dans 75 jours" in cal and "🏁 **Course** | 14:00" in cal  # horaires du sample
     assert "### À venir" in cal and "GP Netherlands" in cal and "25–27 juin" in cal
+
+
+async def test_circuit_card(hass: HomeAssistant, aioclient_mock, freezer):
+    freezer.move_to("2026-12-19T12:00:00+01:00")
+    await hass.config.async_set_time_zone("Europe/Paris")
+    await _setup(hass, aioclient_mock, standings27=False)
+
+    gp = hass.states.get("sensor.motogp_prochain_gp")
+    assert gp.attributes["trace"] == "https://photos.motogp.com/x/simple/val.png"
+    assert gp.attributes["entity_picture"] == gp.attributes["trace"]
+    assert gp.attributes["longueur_m"] == 4005 and gp.attributes["virages_gauche"] == 9
+    assert gp.attributes["drapeau"].endswith("es1.svg")
+
+    card = yaml.safe_load((DASH / "carte_circuit.yaml").read_text())
+    out = Template(card["content"], hass).async_render(parse_result=False)
+    print(out)
+    assert "simple/val.png" in out and "es1.svg" in out
+    assert "4,005 km" in out and "**14**" in out and "876 m" in out
+    assert "Début dans 75 jours" in out and "🏁 **Course**" in out
+
+    # Sans tracé ni caractéristiques (GP Pays-Bas du sample) : la carte reste valide
+    hass.states.async_set("sensor.motogp_prochain_gp", "GP Netherlands", {
+        **{k: v for k, v in gp.attributes.items() if k not in ("trace", "longueur_m", "drapeau")},
+        "sessions": [], "pays_iso": "NL"})
+    out = Template(card["content"], hass).async_render(parse_result=False)
+    assert "flagcdn.com/w80/nl.png" in out and "Tracé" not in out and "pas encore publiés" in out

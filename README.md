@@ -25,7 +25,7 @@ Copie le dossier `custom_components/motogp_live` dans `/config/custom_components
 |---|---|---|
 | `calendar.motogp_grands_prix` | GP en cours/suivant | un évènement par week‑end |
 | `calendar.motogp_sessions` | session suivante | EL1, Practice, Q1/Q2, Sprint, Warm‑up, Course |
-| `sensor.motogp_prochain_gp` | ex. « GP Thailand » | manche, circuit, pays, debut, fin, jours_restants, en_cours, horaires_publies, sessions |
+| `sensor.motogp_prochain_gp` | ex. « GP Thailand » | manche, circuit, pays, debut, fin, jours_restants, en_cours, horaires_publies, sessions, trace, trace_detaille, drapeau, image_fond, longueur_m, virages_gauche, virages_droite, ligne_droite_m, largeur_m |
 | `sensor.motogp_prochaine_session` | horodatage | session, code, grand_prix, circuit |
 | `sensor.motogp_prochaine_course` | horodatage de la course du dimanche | |
 | `sensor.motogp_prochain_sprint` | horodatage du sprint | |
@@ -47,6 +47,7 @@ Copie le dossier `custom_components/motogp_live` dans `/config/custom_components
 Deux cartes prêtes à coller dans le dossier [`dashboard/`](dashboard/) (**Modifier le tableau de bord → Ajouter une carte → Manuel**). Elles n'utilisent que des cartes natives, rien à installer.
 
 - [`carte_calendrier.yaml`](dashboard/carte_calendrier.yaml) : prochain GP avec drapeau, compte à rebours et horaires des séances (sprint et course mis en avant), puis les 8 manches suivantes. Une vue agenda native suit en dessous (facultative).
+- [`carte_circuit.yaml`](dashboard/carte_circuit.yaml) : le GP à venir ou en cours, avec le drapeau, le tracé du circuit, la longueur, les virages, la plus longue ligne droite, un compte à rebours et les séances (barrées une fois terminées). Mets `trace_detaille = true` pour le tracé annoté de motogp.com.
 - [`carte_classement.yaml`](dashboard/carte_classement.yaml) : podium avec photos, puis les pilotes français (toujours affichés s'ils ne sont pas sur le podium) et ceux choisis dans les listes « Pilote suivi ». Pour suivre une autre nationalité, change `nationalites = ['FR']`.
 
 Les drapeaux viennent de flagcdn.com et les photos de motogp.com : le navigateur doit avoir accès à Internet.

@@ -1,0 +1,49 @@
+# Carte « Circuit » : le Grand Prix à venir (ou en cours) avec le tracé du circuit,
+# le drapeau, les caractéristiques de la piste et les horaires des séances.
+# Aucune carte personnalisée nécessaire. À coller dans : Ajouter une carte > Manuel.
+type: markdown
+content: |
+  {%- set gp = states.sensor.motogp_prochain_gp -%}
+  {%- set mois = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'] -%}
+  {%- set jours = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'] -%}
+  {%- set trace_detaille = false -%}
+  {%- if gp and gp.state not in ['unknown','unavailable'] -%}
+  {%- set a = gp.attributes -%}
+  {%- set d1 = as_datetime(a.debut) | as_local -%}{%- set d2 = as_datetime(a.fin) | as_local -%}
+  {%- set drapeau = a.get('drapeau') or ('https://flagcdn.com/w80/' ~ (a.get('pays_iso') or '') | lower ~ '.png') -%}
+  {%- set trace = a.get('trace_detaille') if trace_detaille and a.get('trace_detaille') else a.get('trace') -%}
+  <h2 align="center"><img src="{{ drapeau }}" width="44" alt="{{ a.get('pays_iso') }}">&nbsp;&nbsp;{{ gp.state }}</h2>
+  <p align="center"><b>{{ a.circuit }}</b><br>{{ a.get('ville') or '' }}{{ ', ' if a.get('ville') and a.pays }}{{ a.pays or '' }}<br><small>Manche {{ a.manche }}/{{ state_attr('sensor.motogp_manches_restantes','total_manches') }} · {% if d1.month == d2.month %}{{ d1.day }}–{{ d2.day }} {{ mois[d2.month-1] }}{% else %}{{ d1.day }} {{ mois[d1.month-1] }} – {{ d2.day }} {{ mois[d2.month-1] }}{% endif %} {{ d2.year }}</small></p>
+
+  {% if trace -%}
+  <p align="center"><img src="{{ trace }}" width="320" alt="Tracé du circuit"></p>
+  {%- endif %}
+
+  {% if a.get('longueur_m') -%}
+  | Longueur | Virages | Ligne droite | Largeur |
+  |:-:|:-:|:-:|:-:|
+  | **{{ '%.3f' | format(a.longueur_m / 1000) | replace('.', ',') }} km** | **{{ (a.virages_gauche or 0) + (a.virages_droite or 0) }}**<br><small>{{ a.virages_gauche }} gauche · {{ a.virages_droite }} droite</small> | **{{ a.ligne_droite_m }} m** | **{{ a.largeur_m }} m** |
+  {%- endif %}
+
+  {% if a.en_cours -%}
+  <ha-alert alert-type="success" title="🏁 Week-end de course en cours"></ha-alert>
+  {%- else -%}
+  {%- set r = as_datetime(a.debut) - now() -%}
+  <ha-alert alert-type="info" title="Début dans {{ r.days }} jour{{ 's' if r.days > 1 }} et {{ r.seconds // 3600 }} h"></ha-alert>
+  {%- endif %}
+
+  {% if a.sessions %}
+  | | Séance | Heure |
+  |:--|:--|--:|
+  {% for s in a.sessions -%}
+  {%- set d = as_datetime(s.debut) | as_local -%}
+  {%- set fini = as_datetime(s.fin) < now() -%}
+  | {{ jours[d.weekday()] }} {{ d.day }} | {{ '~~' if fini }}{{ '🏁 **' ~ s.nom ~ '**' if s.code in ['RAC','SPR'] else s.nom }}{{ '~~' if fini }} | {{ d.strftime('%H:%M') }} |
+  {% endfor %}
+  {%- else -%}
+  <p align="center"><small>Horaires des séances pas encore publiés.</small></p>
+  {%- endif %}
+  {%- else -%}
+  ## 🏁 MotoGP
+  Aucun Grand Prix à venir pour le moment.
+  {%- endif %}
