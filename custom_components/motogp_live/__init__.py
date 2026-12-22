@@ -21,7 +21,7 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 CARDS_URL = f"/{DOMAIN}/motogp-live-cards.js"
 CARDS_FILE = Path(__file__).parent / "frontend" / "motogp-live-cards.js"
 
-PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.CALENDAR, Platform.SELECT]
+PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.CALENDAR, Platform.SELECT, Platform.IMAGE]
 
 type MotoGPConfigEntry = ConfigEntry[MotoGPCoordinator]
 

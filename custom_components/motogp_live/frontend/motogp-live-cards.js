@@ -7,7 +7,7 @@
  *   custom:motogp-calendar-card    Prochaines manches de la saison
  */
 
-const CARDS_VERSION = "0.1.2";
+const CARDS_VERSION = "0.1.3";
 
 /* ------------------------------------------------------------------ outils */
 
@@ -184,6 +184,9 @@ class MotoGPCardBase extends HTMLElement {
           this._handleClick(arg, () => (this._expanded = !this._expanded));
         } else if (kind === "row") {
           this._handleClick(el.dataset.entity, () => (this._open.has(arg) ? this._open.delete(arg) : this._open.add(arg)));
+        } else if (kind === "toggle") {
+          this._open.has(arg) ? this._open.delete(arg) : this._open.add(arg);
+          this._render();
         } else if (kind === "all") {
           this._showAll = !this._showAll;
           this._render();
@@ -218,7 +221,7 @@ class MotoGPCircuitCard extends MotoGPCardBase {
   }
 
   _entityIds() {
-    return [`sensor.${this._cat}_prochain_gp`, `sensor.${this._cat}_manches_restantes`];
+    return [`sensor.${this._cat}_prochain_gp`, `sensor.${this._cat}_manches_restantes`, `image.${this._cat}_trace_circuit`];
   }
 
   getCardSize() {
@@ -242,8 +245,8 @@ class MotoGPCircuitCard extends MotoGPCardBase {
     .title .flag { width: 40px; height: 27px; box-shadow: 0 0 0 1px rgba(255,255,255,.25); }
     .title h2 { margin: 0; font-size: 24px; line-height: 1.1; font-weight: 800; letter-spacing: -.01em; text-transform: uppercase; }
     .sub { font-size: 14px; opacity: .85; }
-    .trace-wrap { display: flex; align-items: center; justify-content: center; min-height: 120px; }
-    .trace { width: 100%; max-width: 300px; max-height: 170px; object-fit: contain; }
+    .trace-wrap { display: flex; align-items: center; justify-content: center; height: 210px; padding: 6px 4px 2px; }
+    .trace { width: 100%; height: 100%; object-fit: contain; }
     .trace.white { filter: brightness(0) invert(1) drop-shadow(0 2px 6px rgba(0,0,0,.6)); }
     .count { display: flex; gap: 6px; margin-top: 6px; }
     .count div { background: rgba(255,255,255,.12); border-radius: 8px; padding: 4px 8px; text-align: center; min-width: 44px; }
@@ -264,6 +267,9 @@ class MotoGPCircuitCard extends MotoGPCardBase {
     .sess.done { opacity: .45; }
     .sess.done .n { text-decoration: line-through; }
     .note { padding: 12px 16px; color: var(--mgp-muted); font-size: 13px; }
+    .toggle { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; }
+    .toggle:hover { background: var(--mgp-surface); }
+    .toggle .hint { color: var(--mgp-text); font-size: 14px; margin-top: 2px; }
     /* compact */
     .compact { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
     .compact .grow { flex: 1; min-width: 0; }
@@ -275,7 +281,8 @@ class MotoGPCircuitCard extends MotoGPCardBase {
     .compact .mini-trace.white { filter: brightness(0); opacity: .7; }
     .dark .compact .mini-trace.white { filter: brightness(0) invert(1); opacity: .85; }
     @container (min-width: 520px) {
-      .hero { grid-template-columns: 1.1fr 1fr; align-items: center; padding: 20px; min-height: 190px; }
+      .hero { grid-template-columns: 1fr 1.1fr; align-items: center; padding: 20px; min-height: 230px; }
+      .trace-wrap { height: 230px; }
       .title h2 { font-size: 30px; }
       .stats { grid-template-columns: repeat(4, 1fr); }
       .stat:nth-child(odd) { border-right: 0; }
@@ -305,6 +312,12 @@ class MotoGPCircuitCard extends MotoGPCardBase {
     return { now, sessions, live, next };
   }
 
+  _traceSrc(a) {
+    const img = stateOf(this._hass, `image.${this._cat}_trace_circuit`);
+    if (img && img.state !== "unavailable" && img.attributes.entity_picture) return img.attributes.entity_picture;
+    return a.trace;
+  }
+
   _traceClass() {
     return this._config.trace === "original" ? "" : "white";
   }
@@ -323,7 +336,7 @@ class MotoGPCircuitCard extends MotoGPCardBase {
     }
     const flag = a.drapeau || flagUrl(a.pays_iso);
     const trace = this._config.trace_compact !== false && a.trace
-      ? `<img class="mini-trace ${this._traceClass()}" src="${esc(a.trace)}" alt="" loading="lazy">` : "";
+      ? `<img class="mini-trace ${this._traceClass()}" src="${esc(this._traceSrc(a))}" alt="" loading="lazy">` : "";
     return `
       <div class="compact clickable" tabindex="0" role="button" data-action="card:${esc(st.entity_id)}">
         ${flag ? `<img class="flag" src="${esc(flag)}" alt="${esc(a.pays_iso || "")}">` : ""}
@@ -360,7 +373,7 @@ class MotoGPCircuitCard extends MotoGPCardBase {
     const trace = a.trace || a.trace_detaille;
     const useInfo = this._config.trace === "detaille" && a.trace_detaille;
     const traceHtml = trace
-      ? `<div class="trace-wrap"><img class="trace ${useInfo ? "" : this._traceClass()}" src="${esc(useInfo ? a.trace_detaille : a.trace)}" alt="Tracé du circuit"></div>`
+      ? `<div class="trace-wrap"><img class="trace ${useInfo ? "" : this._traceClass()}" src="${esc(useInfo ? a.trace_detaille : this._traceSrc(a))}" alt="Tracé du circuit"></div>`
       : "";
 
     const collapsible = this._config.affichage === "compact" || this._config.on_click === "plus_d_infos";
@@ -391,9 +404,17 @@ class MotoGPCircuitCard extends MotoGPCardBase {
       : "";
 
     let sessHtml = "";
-    if (this._config.seances !== false) {
+    const mode = this._config.seances === false || this._config.seances === "masque" ? "masque"
+      : this._config.seances === true || this._config.seances === "deplie" ? "deplie" : "replie";
+    if (mode !== "masque") {
       if (!sessions.length) sessHtml = `<div class="note">Horaires des séances pas encore publiés.</div>`;
-      else {
+      else if (mode === "replie" && !this._open.has("seances")) {
+        const nxt = live || sessions.find((x) => x.d > now);
+        const hint = nxt ? `${live ? "En direct" : "Prochaine"} : ${esc(nxt.nom)} · ${dayShort(h, nxt.d)} ${time(h, nxt.d)}` : "Toutes les séances sont terminées";
+        sessHtml = `<div class="toggle clickable" tabindex="0" role="button" data-action="toggle:seances">
+          <div><div class="eyebrow">Horaires des séances</div><div class="hint">${hint}</div></div>
+          <ha-icon class="chev" icon="mdi:chevron-down"></ha-icon></div>`;
+      } else {
         const byDay = new Map();
         sessions.forEach((s) => {
           const k = fmt(h, s.d, { year: "numeric", month: "numeric", day: "numeric" });
@@ -413,6 +434,9 @@ class MotoGPCircuitCard extends MotoGPCardBase {
               .join("")}</div>`
           )
           .join("")}</div>`;
+        if (mode === "replie")
+          sessHtml = `<div class="toggle open clickable" tabindex="0" role="button" data-action="toggle:seances">
+            <div class="eyebrow">Horaires des séances</div><ha-icon class="chev" icon="mdi:chevron-down"></ha-icon></div>` + sessHtml;
       }
     }
     return hero + statsHtml + sessHtml;
@@ -771,7 +795,7 @@ class MotoGPEditorBase extends HTMLElement {
 
 class MotoGPCircuitEditor extends MotoGPEditorBase {
   _defaults() {
-    return { ...super._defaults(), trace: "blanc", image_fond: true, caracteristiques: true, seances: true, trace_compact: true };
+    return { ...super._defaults(), trace: "blanc", image_fond: true, caracteristiques: true, seances: "replie", trace_compact: true };
   }
 
   _schema() {
@@ -780,10 +804,12 @@ class MotoGPCircuitEditor extends MotoGPEditorBase {
       { name: "trace", selector: { select: { mode: "dropdown", options: [
         { value: "blanc", label: "Blanc (recommandé)" }, { value: "original", label: "Couleurs d'origine" }, { value: "detaille", label: "Tracé annoté" },
       ] } } },
+      { name: "seances", selector: { select: { mode: "dropdown", options: [
+        { value: "replie", label: "Repliés (clic pour déplier)" }, { value: "deplie", label: "Toujours affichés" }, { value: "masque", label: "Masqués" },
+      ] } } },
       { type: "grid", name: "", schema: [
         { name: "image_fond", selector: { boolean: {} } },
         { name: "caracteristiques", selector: { boolean: {} } },
-        { name: "seances", selector: { boolean: {} } },
         { name: "trace_compact", selector: { boolean: {} } },
       ] },
     ];

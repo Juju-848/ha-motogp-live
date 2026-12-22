@@ -99,3 +99,28 @@ async def test_circuit_card(hass: HomeAssistant, aioclient_mock, freezer):
         "sessions": [], "pays_iso": "NL"})
     out = Template(card["content"], hass).async_render(parse_result=False)
     assert "flagcdn.com/w80/nl.png" in out and "Tracé" not in out and "pas encore publiés" in out
+
+
+async def test_track_image_trimmed(hass: HomeAssistant, aioclient_mock, freezer, hass_client):
+    """Le tracé est servi par image.motogp_trace_circuit, sans ses marges vides."""
+    from io import BytesIO
+    from PIL import Image, ImageDraw
+
+    src = Image.new("RGBA", (600, 400), (0, 0, 0, 0))
+    ImageDraw.Draw(src).rectangle((250, 150, 349, 199), fill=(255, 255, 255, 255))
+    buf = BytesIO()
+    src.save(buf, format="PNG")
+    aioclient_mock.get("https://photos.motogp.com/x/simple/val.png", content=buf.getvalue())
+
+    freezer.move_to("2026-12-19T12:00:00+01:00")
+    await _setup(hass, aioclient_mock, standings27=False)
+    st = hass.states.get("image.motogp_trace_circuit")
+    assert st is not None and st.state != "unavailable", st
+    assert st.attributes["source"] == "https://photos.motogp.com/x/simple/val.png"
+
+    client = await hass_client()
+    resp = await client.get(st.attributes["entity_picture"])
+    assert resp.status == 200
+    out = Image.open(BytesIO(await resp.read()))
+    # 100x50 de tracé + 3 % de 600 (18 px) de marge de chaque côté
+    assert out.size == (136, 86), out.size

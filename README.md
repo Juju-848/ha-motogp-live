@@ -34,6 +34,7 @@ Copie le dossier `custom_components/motogp_live` dans `/config/custom_components
 | `sensor.motogp_classement_equipes` | équipe en tête | classement |
 | `sensor.motogp_classement_constructeurs` | constructeur en tête | classement |
 | `sensor.motogp_pilote_<numéro>` | position au championnat | points, équipe, constructeur, pays, victoires, podiums, photo |
+| `image.motogp_trace_circuit` | date de mise à jour | tracé du prochain circuit, rogné pour remplir les cartes |
 | `select.motogp_pilote_suivi_1` à `_3` | pilote choisi ou « Aucun » | pilotes ajoutés à la carte du classement |
 
 ### Bon à savoir
@@ -68,7 +69,7 @@ Options propres à chaque carte :
 trace: blanc             # blanc, original ou detaille (tracé annoté de motogp.com)
 image_fond: true
 caracteristiques: true
-seances: true
+seances: replie         # replie (clic pour déplier), deplie ou masque
 # Classement
 nationalites: [FR]
 pilotes: [Pedro Acosta, Marco Bezzecchi]
