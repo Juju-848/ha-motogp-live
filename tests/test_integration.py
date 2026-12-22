@@ -70,3 +70,16 @@ async def test_in_season(hass: HomeAssistant, aioclient_mock, freezer):
     assert b.state == "2" and b.attributes["points"] == 419
     assert hass.states.get("sensor.motogp_prochain_gp").attributes["en_cours"] is True
     assert hass.states.get("sensor.motogp_prochaine_session").attributes["code"] == "FP1"
+
+
+async def test_cards_frontend(hass: HomeAssistant, aioclient_mock, freezer, hass_client):
+    """Les cartes JS sont servies et ajoutées automatiquement à l'interface."""
+    freezer.move_to("2026-12-19T12:00:00+01:00")
+    await _setup(hass, aioclient_mock, standings27=False)
+    from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
+    urls = list(hass.data[DATA_EXTRA_MODULE_URL].urls)
+    assert any(u.startswith("/motogp_live/motogp-live-cards.js?v=") for u in urls), urls
+    client = await hass_client()
+    resp = await client.get("/motogp_live/motogp-live-cards.js")
+    assert resp.status == 200
+    assert "motogp-circuit-card" in await resp.text()

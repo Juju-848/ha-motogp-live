@@ -3,10 +3,11 @@
   "name": "MotoGP Live",
   "codeowners": [],
   "config_flow": true,
+  "dependencies": ["frontend", "http"],
   "documentation": "https://www.motogp.com",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "requirements": [],
   "single_config_entry": false,
-  "version": "0.2.0"
+  "version": "0.1.2"
 }

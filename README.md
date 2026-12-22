@@ -44,13 +44,44 @@ Copie le dossier `custom_components/motogp_live` dans `/config/custom_components
 
 ## Cartes de tableau de bord
 
-Deux cartes prêtes à coller dans le dossier [`dashboard/`](dashboard/) (**Modifier le tableau de bord → Ajouter une carte → Manuel**). Elles n'utilisent que des cartes natives, rien à installer.
+L'intégration installe elle-même 3 cartes (aucune ressource à ajouter) : **Modifier le tableau de bord → Ajouter une carte**, puis cherche « MotoGP ». Chacune a un éditeur visuel, s'adapte au thème clair ou sombre et à la largeur de l'écran.
 
-- [`carte_calendrier.yaml`](dashboard/carte_calendrier.yaml) : prochain GP avec drapeau, compte à rebours et horaires des séances (sprint et course mis en avant), puis les 8 manches suivantes. Une vue agenda native suit en dessous (facultative).
-- [`carte_circuit.yaml`](dashboard/carte_circuit.yaml) : le GP à venir ou en cours, avec le drapeau, le tracé du circuit, la longueur, les virages, la plus longue ligne droite, un compte à rebours et les séances (barrées une fois terminées). Mets `trace_detaille = true` pour le tracé annoté de motogp.com.
-- [`carte_classement.yaml`](dashboard/carte_classement.yaml) : podium avec photos, puis les pilotes français (toujours affichés s'ils ne sont pas sur le podium) et ceux choisis dans les listes « Pilote suivi ». Pour suivre une autre nationalité, change `nationalites = ['FR']`.
+| Carte | Contenu |
+|---|---|
+| `custom:motogp-circuit-card` | GP à venir ou en cours : drapeau, tracé du circuit, compte à rebours, longueur, virages, ligne droite, séances (barrées une fois terminées, « Direct » pendant la séance) |
+| `custom:motogp-standings-card` | Podium avec photos et couleurs d'équipe, pilotes des pays choisis (France par défaut) et pilotes suivis, bouton « classement complet ». Clic sur un pilote : victoires, podiums, sprints |
+| `custom:motogp-calendar-card` | Prochaines manches, la suivante mise en avant ; clic sur une manche : horaires du sprint et de la course |
 
-Les drapeaux viennent de flagcdn.com et les photos de motogp.com : le navigateur doit avoir accès à Internet.
+Options communes :
+
+```yaml
+type: custom:motogp-circuit-card
+categorie: motogp        # motogp, moto2 ou moto3
+affichage: complet       # complet ou compact (version simple, une ligne)
+on_click: deplier        # deplier, plus_d_infos (fiche de l'entité) ou aucun
+```
+
+Options propres à chaque carte :
+
+```yaml
+# Circuit
+trace: blanc             # blanc, original ou detaille (tracé annoté de motogp.com)
+image_fond: true
+caracteristiques: true
+seances: true
+# Classement
+nationalites: [FR]
+pilotes: [Pedro Acosta, Marco Bezzecchi]
+podium: true
+bouton_tout: true
+# Calendrier
+nombre: 5
+afficher_passes: false
+```
+
+Couleur d'accent : variable de thème `motogp-accent-color` (rouge par défaut). Les photos, tracés et drapeaux sont chargés depuis motogp.com et flagcdn.com.
+
+Le dossier [`dashboard/`](dashboard/) contient aussi des cartes Markdown, sans JavaScript.
 
 ## Exemples
 
